@@ -1,0 +1,31 @@
+node_modules/
+dist/
+
+# Data lokal & database — JANGAN ikut ke repo/VPS
+data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Rahasia — hanya contoh yang boleh ikut
+.env
+.env.*
+!.env.example
+
+*.log
+.logs/
+.DS_Store
+downloads/
+deploy-*.zip
+
+# Cadangan deployment dan lingkungan lokal
+/dist-old*/
+/dist.old/
+/editor.bak.*/
+*.bak*
+/.cache/
+/.npm/
+/ai-venv/

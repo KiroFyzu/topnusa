@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TopNusa Editor</title>
+<meta name="description" content="Editor video multi-klip di browser.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=38">
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">T</span><span class="brand-text">TopNusa <small>Editor</small></span></div>
+  <div class="project-title"><input id="projectName" type="text" value="" aria-label="Nama proyek" placeholder="Nama proyek"></div>
+  <div class="top-actions">
+    <button id="undoBtn" class="icon-btn" title="Undo">&#8630;</button>
+    <button id="redoBtn" class="icon-btn" title="Redo">&#8631;</button>
+    <button id="saveBtn" class="ghost-btn">Simpan</button>
+    <button id="exportBtn" class="primary">Ekspor</button>
+    <button id="installBtn" class="ghost-btn" hidden>Instal</button>
+  </div>
+</header>
+
+<nav class="navbar" aria-label="Menu utama">
+  <div class="nav">
+    <button data-screen="home" class="navbtn active">Beranda</button>
+    <button data-screen="editor" class="navbtn">Editor</button>
+    <button data-screen="settings" class="navbtn">Pengaturan</button>
+  </div>
+</nav>
+
+<main>
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <h1>TopNusa Editor</h1>
+      <p>Editor video multi-klip dengan timeline, layer, chroma key, keyframes, dan ekspor. Semua proyek tersimpan di perangkat ini.</p>
+      <div class="row">
+        <button id="newProjectBtn" class="primary">Proyek baru</button>
+      </div>
+    </div>
+
+    <div id="newProjectModal" class="modal hidden">
+      <div class="modal-card">
+        <h2>Proyek baru</h2>
+        <label>Nama proyek<input id="npName" value="Proyek baru"></label>
+        <label>Ukuran video
+          <select id="npRatio">
+            <option value="16:9">16:9 — Landscape</option>
+            <option value="9:16">9:16 — Vertikal</option>
+            <option value="4:3">4:3</option>
+            <option value="3:4">3:4</option>
+            <option value="1:1">1:1 — Persegi</option>
+            <option value="21:9">21:9 — Ultrawide</option>
+          </select>
+        </label>
+        <div class="row">
+          <button id="npCreate" class="primary">Buat</button>
+          <button id="npCancel" class="danger">Batal</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="projects" class="projects"></div>
+  </section>
+
+  <section id="screen-editor" class="screen">
+    <div class="editor-shell">
+      <div class="editor-main">
+        <aside class="media-panel" id="mediaPanel">
+          <div class="panel-resize" data-resize-panel="media" title="Atur lebar panel"></div>
+          <div class="panel-head">
+            <strong>Media</strong>
+            <button id="closeMediaPanel" class="icon-btn panel-close" title="Tutup">&#215;</button>
+          </div>
+          <div class="panel-tabs" id="mediaTabs">
+            <button data-tab="media" class="active">Media</button>
+            <button data-tab="audio">Audio</button>
+            <button data-tab="text">Teks</button>
+            <button data-tab="elements">Elemen</button>
+          </div>
+          <div class="panel-body">
+            <div class="panel-tab-pane active" id="tab-media">
+              <button class="import-box" id="mediaImportBtn">
+                <span class="import-icon">+</span>
+                <span>Impor video atau gambar</span>
+                <small>Bisa pilih banyak file</small>
+              </button>
+              <div id="mediaList" class="asset-list"></div>
+            </div>
+            <div class="panel-tab-pane" id="tab-audio">
+              <button class="import-box" id="audioImportBtn">
+                <span class="import-icon">+</span>
+                <span>Impor audio</span>
+                <small>MP3, WAV, M4A</small>
+              </button>
+              <div id="audioList" class="asset-list"></div>
+            </div>
+            <div class="panel-tab-pane" id="tab-text">
+              <button class="tool-row" data-text="title"><span>T</span><div><strong>Teks judul</strong><small>Teks besar di tengah</small></div></button>
+              <button class="tool-row" data-text="subtitle"><span>T</span><div><strong>Teks subtitle</strong><small>Teks kecil di bawah</small></div></button>
+              <button class="tool-row" data-text="body"><span>T</span><div><strong>Teks biasa</strong><small>Teks di tengah layar</small></div></button>
+            </div>
+            <div class="panel-tab-pane" id="tab-elements">
+              <div class="element-grid">
+                <button data-element="rect"><span class="shape-rect"></span>Kotak</button>
+                <button data-element="circle"><span class="shape-circle"></span>Lingkaran</button>
+                <button data-element="triangle"><span class="shape-triangle"></span>Segitiga</button>
+                <button data-element="line"><span class="shape-line"></span>Garis</button>
+                <button data-element="mesh"><span class="shape-mesh"></span>Mesh 2D</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="stage-wrap">
+          <div class="stage-toolbar">
+            <div class="stage-tools-left">
+              <button id="toggleMediaBtn" class="icon-btn media-only" title="Panel media">&#9776;</button>
+              <label class="ratio-field">Rasio
+                <select id="aspectSelect">
+                  <option value="16:9">16:9</option>
+                  <option value="9:16">9:16</option>
+                  <option value="4:3">4:3</option>
+                  <option value="3:4">3:4</option>
+                  <option value="1:1">1:1</option>
+                  <option value="21:9">21:9</option>
+                </select>
+              </label>
+            </div>
+            <div class="stage-tools-right">
+              <span id="saveState" class="save-state">Tersimpan</span>
+              <button id="fullscreenBtn" class="icon-btn" title="Layar penuh">&#9974;</button>
+              <button id="toggleInspectorBtn" class="icon-btn inspector-only" title="Properti">&#9881;</button>
+            </div>
+          </div>
+          <div class="stage" id="stage">
+            <canvas id="previewCanvas"></canvas>
+            <div id="emptyPreview" class="empty">Belum ada klip. Tekan + Tambah.</div>
+          </div>
+          <div class="transport">
+            <button id="playBtn" class="play-btn" title="Putar">&#9654;</button>
+            <button id="pauseBtn" class="icon-btn" title="Jeda">&#10074;&#10074;</button>
+            <span id="timeLabel" class="time-label">0:00.0</span>
+            <input id="timeScrubber" type="range" min="0" max="10" step="0.01" value="0" aria-label="Waktu">
+            <span id="durationLabel" class="time-label">0:00.0</span>
+          </div>
+        </div>
+
+        <aside class="inspector" id="inspector">
+          <div class="panel-resize" data-resize-panel="inspector" title="Atur lebar panel"></div>
+          <div class="panel-head">
+            <strong>Properti</strong>
+            <span class="head-btns">
+              <button id="inspCollapse" class="icon-btn panel-collapse" title="Ringkas panel">&#8964;</button>
+              <button id="closeInspector" class="icon-btn panel-close" title="Tutup">&#215;</button>
+            </span>
+          </div>
+          <div class="inspector-body" id="editPanel"><p class="muted">Pilih klip untuk mengedit.</p></div>
+        </aside>
+      </div>
+
+      <div class="timeline-panel" id="timelinePanel">
+        <div class="timeline-toolbar">
+          <div class="timeline-tools">
+            <button id="addClipBtn" class="primary small-btn">+ Tambah</button>
+            <button id="splitBtn" class="ghost-btn small-btn">Split</button>
+            <button id="dupBtn" class="ghost-btn small-btn">Duplikat</button>
+            <button id="delClipBtn" class="danger small-btn">Hapus</button>
+            <button id="snapBtn" class="ghost-btn small-btn on" title="Snap ke klip dan keyframe">Snap</button>
+          </div>
+          <div class="timeline-tools right">
+            <span id="tlTime" class="tl-time" title="Waktu playhead">00:00.00 &middot; f0</span>
+            <button id="prevFrameBtn" class="icon-btn frame-btn" title="Frame sebelumnya">&#8249;</button>
+            <button id="nextFrameBtn" class="icon-btn frame-btn" title="Frame berikutnya">&#8250;</button>
+            <label class="zoom-field">Zoom
+              <input id="timelineZoom" type="range" min="20" max="160" step="5" value="60">
+            </label>
+            <label class="fps-field">FPS
+              <select id="timelineFps" aria-label="FPS proyek">
+                <option value="24">24</option>
+                <option value="25">25</option>
+                <option value="30" selected>30</option>
+                <option value="50">50</option>
+                <option value="60">60</option>
+              </select>
+            </label>
+            <button id="timelineExpandBtn" class="icon-btn" title="Tinggi timeline">&#8597;</button>
+          </div>
+        </div>
+        <div class="timeline-scroll" id="timelineScroll">
+          <div class="timeline-inner">
+            <div class="track-headers" id="trackHeaders"></div>
+            <div class="tracks" id="tracks"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-settings" class="screen">
+    <h2>Pengaturan</h2>
+    <div class="settings">
+      <p class="muted">Proyek disimpan di IndexedDB browser ini. Data tidak dikirim ke server.</p>
+      <button id="clearDataBtn" class="danger">Hapus semua data</button>
+    </div>
+  </section>
+</main>
+</div>
+
+<div id="paywall" class="paywall hidden">
+  <div class="paywall-card">
+    <h1>Akses Editor</h1>
+    <p>Editor ini memerlukan akses. Beli akses Rp45.000/tahun atau minta akses gratis dari admin.</p>
+    <div class="row center">
+      <a class="primary" href="https://topnusa.biz.id/produk/topnusa-editor" target="_blank" rel="noopener">Beli akses</a>
+      <a class="primary" href="https://topnusa.biz.id/masuk" target="_blank" rel="noopener">Masuk akun</a>
+    </div>
+    <p id="paywallMsg" class="muted"></p>
+  </div>
+</div>
+
+<div id="panelBackdrop" class="panel-backdrop hidden"></div>
+<div id="addSheet" class="sheet hidden">
+  <div class="sheet-card">
+    <div class="sheet-head"><strong>Tambah klip</strong><button id="addSheetClose" class="icon-btn" title="Tutup">&#215;</button></div>
+    <div class="add-grid">
+      <button data-add="video"><span>&#127916;</span><strong>Video</strong><small>Impor banyak video</small></button>
+      <button data-add="image"><span>&#128247;</span><strong>Gambar</strong><small>JPG, PNG, WEBP</small></button>
+      <button data-add="audio"><span>&#127925;</span><strong>Audio</strong><small>Musik dan suara</small></button>
+      <button data-add="text"><span>T</span><strong>Teks</strong><small>Tambah teks</small></button>
+      <button data-add="rect"><span class="shape-rect"></span><strong>Kotak</strong><small>Elemen bentuk</small></button>
+      <button data-add="circle"><span class="shape-circle"></span><strong>Lingkaran</strong><small>Elemen bentuk</small></button>
+    </div>
+  </div>
+</div>
+
+<div id="exportModal" class="modal hidden">
+  <div class="modal-card export-card">
+    <h2>Ekspor video</h2>
+    <label>Resolusi
+      <select id="exRes">
+        <option value="480">480p</option>
+        <option value="720" selected>720p</option>
+        <option value="1080">1080p</option>
+      </select>
+    </label>
+    <label>FPS
+      <select id="exFps">
+        <option value="24">24</option>
+        <option value="30" selected>30</option>
+        <option value="60">60</option>
+      </select>
+    </label>
+    <label>Format
+      <select id="exFormat">
+        <option value="mp4">MP4 (jika didukung browser)</option>
+        <option value="webm" selected>WebM</option>
+      </select>
+    </label>
+    <p id="exInfo" class="muted small"></p>
+    <div class="progress-wrap"><div class="progress"><div id="exProgressBar"></div></div><span id="exProgressText">0%</span></div>
+    <div class="row">
+      <button id="exStart" class="primary">Mulai ekspor</button>
+      <button id="exClose" class="danger">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="graphModal" class="modal hidden">
+  <div class="modal-card graph-card">
+    <div class="graph-head"><h2>Graph Editor</h2><button id="graphClose" class="icon-btn" title="Tutup">&#215;</button></div>
+    <div class="graph-tools">
+      <select id="graphChannel" aria-label="Channel animasi"></select>
+      <button id="graphPrev" class="mini-btn">&#8249; Segmen</button>
+      <button id="graphNext" class="mini-btn">Segmen &#8250;</button>
+      <label class="zoom-field">Zoom <input id="graphZoom" type="range" min="60" max="240" value="100"></label>
+      <button id="graphReset" class="mini-btn">Reset</button>
+    </div>
+    <canvas id="graphCanvas" width="640" height="340"></canvas>
+    <p class="muted small">Tarik titik ungu atau hijau untuk mengubah kurva. Geser area kosong untuk pan.</p>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+<input id="importInput" type="file" accept="video/*,image/*,audio/*" multiple hidden>
+<script src="app.js?v=38"></script>
+</body>
+</html>
