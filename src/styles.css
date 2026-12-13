@@ -1018,6 +1018,17 @@ textarea {
   font-weight: 700;
 }
 
+.variant-provider-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.variant-provider-heading img {
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .variant-row {
   display: flex;
   align-items: center;

@@ -4,6 +4,8 @@ import { api, detectOperator, LOGIN_HINT, loginLabel, rupiah } from '../lib/api.
 import { Icon, ProductLogo } from '../components/Icons.jsx';
 import { Badge, ErrorState, Spinner, StockBadge } from '../components/ui.jsx';
 
+const operatorLogos = import.meta.glob('../assets/operator-logos/*.webp', { eager: true, import: 'default' });
+
 export default function ProductDetail() {
   const { slug } = useParams();
   const [params] = useSearchParams();
@@ -82,19 +84,23 @@ export default function ProductDetail() {
   }
 
   const selected = product.variants.find((v) => v.id === selectedId) || firstAvailable;
+  const isPulsa = product.category.slug === 'pulsa-data' || product.operator === 'auto';
   const groups = [];
   for (const v of product.variants) {
     const key = v.plan_group || 'Paket';
     let group = groups.find((g) => g.name === key);
     if (!group) {
-      group = { name: key, variants: [] };
+      group = {
+        name: key,
+        logo: isPulsa ? operatorLogos[`../assets/operator-logos/${key.toLowerCase()}.webp`] : undefined,
+        variants: []
+      };
       groups.push(group);
     }
     group.variants.push(v);
   }
 
   const isWallet = product.category.slug === 'e-wallet';
-  const isPulsa = product.category.slug === 'pulsa-data' || product.operator === 'auto';
   const soldOut = !selected || (!isWallet && !isPulsa && selected.stock <= 0);
 
   const detectedOperator = isPulsa && product.operator === 'auto' ? detectOperator(phone) : null;
@@ -244,7 +250,10 @@ export default function ProductDetail() {
 
           {displayGroups.map((group) => (
             <div className="variant-group" key={group.name}>
-              <h4>{group.name}</h4>
+              <h4 className={group.logo ? 'variant-provider-heading' : undefined}>
+                {group.logo && <img src={group.logo} alt="" width={46} height={26} loading="lazy" />}
+                {group.name}
+              </h4>
               {group.variants.map((v) => {
                 const disabled = v.stock <= 0;
                 return (

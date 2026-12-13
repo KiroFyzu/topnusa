@@ -27,7 +27,7 @@ export default defineConfig({
     emptyOutDir: true,
     assetsInlineLimit(filePath) {
       // Logo dipakai lintas halaman dan dapat di-cache sebagai file dengan hash.
-      if (/[/\\]app-logos[/\\]/.test(filePath)) return false;
+      if (/[/\\](?:app|operator)-logos[/\\]/.test(filePath)) return false;
     }
   }
 });
