@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, loginLabel, rupiah, saveOrderToken } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { BrandTile, Icon } from '../components/Icons.jsx';
@@ -12,6 +12,12 @@ function newKey() {
 
 export default function Checkout() {
   const { variantId } = useParams();
+  const [params] = useSearchParams();
+  const reorder = params.get('ulang') === '1';
+  return <CheckoutForm key={`${variantId}:${reorder}`} variantId={variantId} reorder={reorder} />;
+}
+
+function CheckoutForm({ variantId, reorder }) {
   const navigate = useNavigate();
   const [state, setState] = useState({ loading: true, error: null, product: null, variant: null });
   const [config, setConfig] = useState(null);
@@ -37,7 +43,9 @@ export default function Checkout() {
   }, [user]);
 
   useEffect(() => {
-    Promise.all([api('/api/catalog'), api('/api/config')])
+    const controller = new AbortController();
+    const options = { signal: controller.signal, cache: reorder ? 'no-store' : 'default' };
+    Promise.all([api('/api/catalog', options), api('/api/config', options)])
       .then(([catalog, cfg]) => {
         let foundProduct = null;
         let foundVariant = null;
@@ -50,13 +58,22 @@ export default function Checkout() {
           }
         }
         if (!foundVariant) throw new Error('Paket tidak ditemukan atau sudah tidak dijual.');
+        if (reorder && foundVariant.price == null) throw new Error('Harga paket ini belum tersedia.');
+        if (reorder && !foundVariant.melostore && foundVariant.stock <= 0) {
+          throw new Error('Stok paket ini sedang habis. Silakan pilih paket lain di katalog.');
+        }
         setState({ loading: false, error: null, product: foundProduct, variant: foundVariant });
         setConfig(cfg);
         const firstEnabled = cfg.payment_methods.find((m) => m.enabled)?.id;
         if (firstEnabled) setMethod(firstEnabled);
       })
-      .catch((e) => setState({ loading: false, error: e.message, product: null, variant: null }));
-  }, [variantId]);
+      .catch((e) => {
+        if (!controller.signal.aborted) {
+          setState({ loading: false, error: e.message, product: null, variant: null });
+        }
+      });
+    return () => controller.abort();
+  }, [variantId, reorder]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -82,6 +99,7 @@ export default function Checkout() {
           notes: form.notes || null,
           payment_method: method,
           idempotency_key: idempotencyKey,
+          expected_price: reorder ? state.variant.price : undefined,
           customer_target: form.target || null,
           customer_target_zone: form.zone || null
         }
@@ -91,6 +109,9 @@ export default function Checkout() {
       saveOrderToken(res.order.invoice, res.access_token);
       navigate(`/pesanan/${res.order.invoice}`, { replace: true });
     } catch (err) {
+      if (reorder && err.data?.code === 'PRICE_CHANGED') {
+        setState((current) => ({ ...current, variant: { ...current.variant, price: err.data.price } }));
+      }
       setFormError(err.message);
       setSubmitting(false);
     }
@@ -124,6 +145,7 @@ export default function Checkout() {
   // Transaksi wajib memakai akun agar pesanan terhubung ke user_id dan hanya
   // bisa dibuka pemiliknya.
   if (!user) {
+    const next = encodeURIComponent(`/checkout/${variant.id}${reorder ? '?ulang=1' : ''}`);
     return (
       <div className="container">
         <div className="page-head">
@@ -131,11 +153,11 @@ export default function Checkout() {
           <p>Transaksi di TopNusa wajib pakai akun. Daftar atau masuk dulu ya.</p>
         </div>
         <div className="card" style={{ padding: 22, maxWidth: 520 }}>
-          <Link to={`/masuk?next=${encodeURIComponent(`/checkout/${variant.id}`)}`} className="btn btn-block">
+          <Link to={`/masuk?next=${next}`} className="btn btn-block">
             <Icon name="user" size={16} /> Masuk dengan email
           </Link>
           <Link
-            to={`/daftar?next=${encodeURIComponent(`/checkout/${variant.id}`)}`}
+            to={`/daftar?next=${next}`}
             className="btn btn-outline btn-block mt-12"
           >
             <Icon name="user" size={16} /> Daftar akun baru
@@ -152,8 +174,12 @@ export default function Checkout() {
   return (
     <div className="container">
       <div className="page-head">
-        <h1>Checkout</h1>
-        <p>Selesaikan data pesanan, lalu bayar sesuai invoice.</p>
+        <h1>{reorder ? 'Beli Lagi' : 'Checkout'}</h1>
+        <p>
+          {reorder
+            ? 'Cek harga terbaru di ringkasan dan periksa tujuan pengiriman sebelum membuat invoice baru.'
+            : 'Selesaikan data pesanan, lalu bayar sesuai invoice.'}
+        </p>
       </div>
 
       <div className="steps">

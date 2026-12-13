@@ -6,13 +6,19 @@ import { Icon } from '../components/Icons.jsx';
 import { Badge, EmptyState, ErrorState, Spinner } from '../components/ui.jsx';
 
 function OrderCard({ order }) {
+  const items = order.items || [];
+  const canReorder = ['completed', 'failed', 'cancelled', 'expired'].includes(order.order_status);
+  const reorderItems = canReorder
+    ? items.filter((item) => Number.isSafeInteger(item.variant_id) && item.variant_id > 0)
+    : [];
+
   return (
-    <Link className="card" style={{ padding: 16 }} to={`/pesanan/${order.invoice}`}>
-      <div className="spread">
+    <article className="card" style={{ padding: 16 }}>
+      <Link className="spread" to={`/pesanan/${order.invoice}`}>
         <div>
           <div className="mono strong">{order.invoice}</div>
           <div className="small muted mt-8">
-            {order.items[0]?.product_name} · {order.items[0]?.variant_name}
+            {items[0]?.product_name} · {items[0]?.variant_name}
           </div>
           <div className="small muted">{dateID(order.created_at)}</div>
         </div>
@@ -22,8 +28,17 @@ function OrderCard({ order }) {
           </Badge>
           <div className="strong mt-8">{rupiah(order.total)}</div>
         </div>
-      </div>
-    </Link>
+      </Link>
+      {reorderItems.length > 0 && (
+        <div className="row mt-12">
+          {reorderItems.map((item) => (
+            <Link className="btn btn-outline btn-sm" key={item.id} to={`/checkout/${item.variant_id}?ulang=1`}>
+              {items.length === 1 ? 'Beli Lagi' : `Beli Lagi · ${item.product_name} · ${item.variant_name}`}
+            </Link>
+          ))}
+        </div>
+      )}
+    </article>
   );
 }
 

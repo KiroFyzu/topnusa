@@ -2020,6 +2020,7 @@ app.post('/api/orders', orderLimiter, async (req, res) => {
     notes,
     payment_method,
     idempotency_key,
+    expected_price,
     customer_target,
     customer_target_zone
   } = req.body || {};
@@ -2065,6 +2066,13 @@ app.post('/api/orders', orderLimiter, async (req, res) => {
   if (!variant || !variant.is_active || !variant.product_active)
     return res.status(404).json({ error: 'Paket produk tidak tersedia.' });
   if (variant.price == null) return res.status(400).json({ error: 'Harga paket belum siap. Hubungi admin.' });
+  if (expected_price !== undefined && expected_price !== variant.price) {
+    return res.status(409).json({
+      code: 'PRICE_CHANGED',
+      price: variant.price,
+      error: 'Harga paket berubah. Periksa total terbaru sebelum membuat invoice.'
+    });
+  }
   if (!variant.melostore_sku && variant.stock <= 0)
     return res.status(409).json({ error: 'Stok paket ini sedang habis.' });
   // Email wajib: pesanan dan detail akun dikirim ke Gmail pelanggan.
