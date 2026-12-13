@@ -1,0 +1,112 @@
+.ai-private {
+  padding-block: 28px 60px;
+}
+
+.ai-private-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.ai-private-side,
+.ai-private-form {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+
+.ai-private-side {
+  min-width: 0;
+}
+
+.ai-private-side h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.ai-private-side select,
+.ai-private-form textarea {
+  width: 100%;
+}
+
+.ai-private-form {
+  border-top: 1px solid var(--line);
+}
+
+.ai-private-form textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.ai-private-actions,
+.ai-private-preview,
+.ai-private-saldo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ai-private-preview {
+  justify-content: flex-start;
+}
+
+.ai-private-preview .ai-private-image {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+}
+
+.ai-private-image {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+}
+
+.ai-private-models {
+  max-height: 340px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.ai-private-models table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+}
+
+.ai-private-models caption {
+  padding: 8px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.ai-private-models th,
+.ai-private-models td {
+  padding: 6px 8px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.ai-private-models th:first-child {
+  width: 56%;
+}
+
+.ai-private-models thead th {
+  position: sticky;
+  top: 0;
+  background: var(--soft);
+}
+
+@media (min-width: 860px) {
+  .ai-private-layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+}

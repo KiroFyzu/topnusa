@@ -20,6 +20,7 @@ const PRIVATE_PREFIXES = [
   '/masuk',
   '/daftar',
   '/lupa-password',
+  '/ai-privat',
   '/bantuan/live-chat'
 ];
 

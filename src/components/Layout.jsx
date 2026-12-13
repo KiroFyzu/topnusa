@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth.jsx';
 const NAV = [
   { to: '/', label: 'Home', end: true },
   { to: '/produk', label: 'Semua Produk' },
+  { to: '/ai-privat', label: 'AI Privat' },
   { to: '/produk#kategori', label: 'Kategori' },
   { to: '/riwayat', label: 'Riwayat Pesanan' },
   { to: '/akun', label: 'Akun Saya' },

@@ -14,6 +14,7 @@ import Profile from './pages/Profile.jsx';
 import Help from './pages/Help.jsx';
 import InfoPage from './pages/InfoPage.jsx';
 import ApiMitra from './pages/ApiMitra.jsx';
+import AiPrivat from './pages/AiPrivat.jsx';
 import AdminApp from './pages/admin/AdminApp.jsx';
 import AdminLogin from './pages/admin/Login.jsx';
 import Dashboard from './pages/admin/Dashboard.jsx';
@@ -62,6 +63,7 @@ export default function App() {
           <Route path="/bantuan" element={<Help />} />
           <Route path="/bantuan/live-chat" element={<LiveChat />} />
           <Route path="/api-mitra" element={<ApiMitra />} />
+          <Route path="/ai-privat" element={<AiPrivat />} />
           <Route path="/tentang" element={<InfoPage />} />
           <Route path="/kebijakan-privasi" element={<InfoPage />} />
           <Route path="/syarat-ketentuan" element={<InfoPage />} />
