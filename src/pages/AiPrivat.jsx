@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icons.jsx';
 import { Spinner } from '../components/ui.jsx';
@@ -9,6 +9,7 @@ import './AiPrivat.css';
 
 const LOGIN_URL = '/masuk?next=%2Fai-privat';
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const AiReply = lazy(() => import('./AiReply.jsx'));
 
 async function prepareImage(file) {
   if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
@@ -197,7 +198,11 @@ function AiChat({ hasUser }) {
                 <div className={`chat-msg ${message.role === 'user' ? 'is-user' : 'is-admin'}`} key={index}>
                   <div className="chat-bubble">
                     {message.image_url && <img className="ai-private-image" src={message.image_url} alt="Lampiran chat" />}
-                    {message.content}
+                    {message.role === 'assistant' ? (
+                      <Suspense fallback={message.content}>
+                        <AiReply content={message.content} />
+                      </Suspense>
+                    ) : message.content}
                   </div>
                 </div>
               ))}

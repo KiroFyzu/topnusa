@@ -1,0 +1,130 @@
+.ai-private .chat-msg.is-admin {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ai-private .chat-msg.is-admin .chat-bubble {
+  max-width: 100%;
+}
+
+.ai-markdown {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.ai-markdown > :first-child {
+  margin-top: 0;
+}
+
+.ai-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.ai-markdown h1,
+.ai-markdown h2,
+.ai-markdown h3 {
+  font-size: 1.2em;
+  margin-block: 1em 0.4em;
+}
+
+.ai-markdown p,
+.ai-markdown ul,
+.ai-markdown ol,
+.ai-markdown blockquote {
+  margin-block: 0.6em;
+}
+
+.ai-markdown ul,
+.ai-markdown ol {
+  padding-inline-start: 1.5em;
+}
+
+.ai-markdown blockquote {
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--line);
+  color: var(--muted);
+}
+
+.ai-markdown a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+.ai-markdown :not(pre) > code {
+  padding: 0.12em 0.32em;
+  border-radius: 4px;
+  background: var(--soft);
+}
+
+.ai-markdown-table {
+  max-width: 100%;
+  margin-block: 0.75em;
+  overflow-x: auto;
+}
+
+.ai-markdown table {
+  border-collapse: collapse;
+}
+
+.ai-markdown th,
+.ai-markdown td {
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+}
+
+.ai-markdown th {
+  background: var(--soft);
+}
+
+.ai-code {
+  min-width: 0;
+  margin-block: 0.75em;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0d1117;
+  color: #e6edf3;
+}
+
+.ai-code-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background: #21262d;
+  font-size: 12px;
+}
+
+.ai-code-copy {
+  padding: 4px 8px;
+  border: 1px solid #8b949e;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ai-code-copy:hover {
+  background: #30363d;
+}
+
+.ai-code pre {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  font-size: 13px;
+}
+
+.ai-code pre code.hljs {
+  padding: 0;
+  overflow: visible;
+}
+
+.ai-code-status {
+  padding: 0 12px 8px;
+  font-size: 12px;
+}
