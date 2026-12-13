@@ -1,3 +1,5 @@
+const appLogos = import.meta.glob('../assets/app-logos/*.webp', { eager: true, import: 'default' });
+
 const PATHS = {
   play: <path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" />,
   tv: (
@@ -189,6 +191,18 @@ export function ProductLogo({ product, size = 46, radius = 14 }) {
 }
 
 export function BrandTile({ category, size = 48, radius = 14 }) {
+  const logo = appLogos[`../assets/app-logos/${category?.slug}.webp`];
+  if (logo) {
+    return (
+      <img
+        className="product-logo"
+        src={logo}
+        alt=""
+        loading="lazy"
+        style={{ width: size, height: size, borderRadius: radius, objectFit: 'contain' }}
+      />
+    );
+  }
   const color = category?.color || '#2563eb';
   return (
     <span

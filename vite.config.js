@@ -24,6 +24,10 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    emptyOutDir: true
+    emptyOutDir: true,
+    assetsInlineLimit(filePath) {
+      // Logo dipakai lintas halaman dan dapat di-cache sebagai file dengan hash.
+      if (/[/\\]app-logos[/\\]/.test(filePath)) return false;
+    }
   }
 });
