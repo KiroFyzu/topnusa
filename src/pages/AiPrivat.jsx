@@ -11,6 +11,21 @@ const LOGIN_URL = '/masuk?next=%2Fai-privat';
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const AiReply = lazy(() => import('./AiReply.jsx'));
 
+const providerDetails = new Map([
+  ['OpenAI', ['OpenAI', 'GPT']],
+  ['Claude', ['Anthropic', 'Claude']],
+  ['GLM', ['Zhipu AI', 'GLM']],
+  ['Google', ['Google', 'Gemini / Gemma']],
+  ['Kimi', ['Moonshot AI', 'Kimi']],
+  ['Grok', ['xAI', 'Grok']]
+]);
+
+const providerOf = (model) => model.brand || 'Lainnya';
+const providerLabel = (provider) => {
+  const details = providerDetails.get(provider);
+  return details ? `${details[0]} (${details[1]})` : provider;
+};
+
 async function prepareImage(file) {
   if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
     throw new Error('Pilih gambar PNG, JPG, atau WebP.');
@@ -48,6 +63,7 @@ function AiChat({ hasUser }) {
   const [notice, setNotice] = useState('');
   const [messages, setMessages] = useState([]);
   const [modelId, setModelId] = useState('');
+  const [provider, setProvider] = useState('');
   const [search, setSearch] = useState('');
   const [text, setText] = useState('');
   const [image, setImage] = useState('');
@@ -83,14 +99,30 @@ function AiChat({ hasUser }) {
   }, [messages, sending]);
 
   const models = meta?.models || [];
+  const providers = [...new Set(models.map(providerOf))].sort((a, b) =>
+    providerLabel(a).localeCompare(providerLabel(b), 'id')
+  );
   const model = models.find((item) => item.id === modelId);
   const query = search.trim().toLowerCase();
-  const visibleModels = models.filter((item) => `${item.id} ${item.brand || ''}`.toLowerCase().includes(query));
+  const matchesSearch = (item) => {
+    const brand = providerOf(item);
+    const company = providerDetails.get(brand)?.[0] || '';
+    return `${item.id} ${brand} ${company}`.toLowerCase().includes(query);
+  };
+  const visibleModels = models.filter((item) => (!provider || providerOf(item) === provider) && matchesSearch(item));
   const modelOptions = visibleModels.includes(model) || !model ? visibleModels : [model, ...visibleModels];
   const balance = meta?.balance ?? 0;
   const busy = sending || resetting;
   const canCompose = meta?.logged_in && meta.enabled && model && !model.plan && !busy;
   const canSend = canCompose && !preparing && (text.trim() || image) && (!image || model.vision);
+
+  function changeProvider(event) {
+    const next = event.target.value;
+    setProvider(next);
+    if (model && (!next || providerOf(model) === next)) return;
+    const available = models.filter((item) => !item.plan && (!next || providerOf(item) === next));
+    setModelId((available.find(matchesSearch) || available[0])?.id || '');
+  }
 
   async function attach(event) {
     const file = event.target.files?.[0];
@@ -256,6 +288,16 @@ function AiChat({ hasUser }) {
                 <strong>{meta.admin_free ? 'Bebas biaya' : rupiah(balance)}</strong>
               </div>
             )}
+            <label htmlFor="ai-private-provider">Provider</label>
+            <select
+              id="ai-private-provider" className="input" value={provider}
+              onChange={changeProvider} disabled={busy || !providers.length}
+            >
+              <option value="">Semua provider</option>
+              {providers.map((item) => (
+                <option key={item} value={item}>{providerLabel(item)}</option>
+              ))}
+            </select>
             <label htmlFor="ai-private-search">Cari model</label>
             <input
               id="ai-private-search" className="input" type="search" value={search}
